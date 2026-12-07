@@ -1,198 +1,500 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sri Sai Motors | Stock Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#13233f;--blue:#2457a7;--bg:#f3f6fb;--ink:#17243a;--muted:#68778d;--line:#e2e8f0;--green:#13834b;--red:#c0392b}
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--navy);color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{font-size:21px;margin:0}header small{color:#cbd5e1}.wrap{max-width:1200px;margin:auto;padding:20px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab,button{border:0;border-radius:9px;padding:10px 14px;background:#e7edf7;color:#20324d;font-weight:650;cursor:pointer}.tab.active,button.primary{background:var(--blue);color:white}button.danger{background:#feeceb;color:#a52b21}button.green{background:#e4f5eb;color:#12663c}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px}.card small{color:var(--muted)}.num{font-size:28px;font-weight:750;margin-top:5px}
-.panel h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:13px;color:var(--muted);font-weight:650}input,select,textarea{width:100%;padding:10px;border:1px solid #cfd8e5;border-radius:8px;font:inherit;background:white;color:var(--ink)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}.muted{color:var(--muted)}.tablewrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f7f9fc;color:#526176}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e7f6ed;color:#14633b;font-size:12px}.pill.sold{background:#feeceb;color:#a52b21}.rowhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.notice{padding:11px 13px;border-radius:9px;background:#fff7df;color:#77550a;font-size:13px;margin-bottom:14px}.login{max-width:420px;margin:8vh auto;background:white;padding:25px;border-radius:16px;border:1px solid var(--line)}.login h2{margin-top:0}.small{font-size:12px}.reportgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.empty{text-align:center;padding:24px;color:var(--muted)}
-@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.grid,.reportgrid{grid-template-columns:1fr 1fr}.wrap{padding:12px}header{padding:15px}.num{font-size:24px}}
-@media(max-width:480px){.grid,.reportgrid{grid-template-columns:1fr}.tab{flex:1}.cards{gap:8px}.card{padding:12px}}
+:root{--blue:#123b70;--light:#f2f5fa;--white:#fff;--green:#16834a;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#202938}
+header{background:var(--blue);color:white;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h2{margin:0;font-size:20px}
+header small{opacity:.85}
+button{border:0;border-radius:7px;padding:11px 15px;background:var(--blue);color:white;cursor:pointer;font-weight:bold}
+button:hover{opacity:.9}
+button.secondary{background:#68778b}
+button.danger{background:var(--red)}
+button.green{background:var(--green)}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd3df;border-radius:7px;margin-top:6px;font-size:15px;background:white}
+label{display:block;font-size:13px;font-weight:bold;margin-top:13px}
+.card{background:white;padding:18px;border-radius:11px;box-shadow:0 2px 9px #172b4d12;margin-bottom:16px}
+.container{max-width:1200px;margin:auto;padding:18px}
+.hidden{display:none!important}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:white}
+nav button{white-space:nowrap}
+nav button.active{background:#e2edff;color:var(--blue);outline:1px solid var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.stat{font-size:28px;font-weight:bold;color:var(--blue);margin-top:8px}
+.muted{color:#68778b;font-size:13px}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e5e9f0;font-size:13px}
+th{background:#f4f7fb}
+.table-wrap{overflow-x:auto}
+.status{font-weight:bold}
+.available{color:var(--green)}
+.sold{color:var(--red)}
+#loginScreen{max-width:420px;margin:8vh auto;padding:22px}
+h3{margin-top:0}
+.message{padding:11px;border-radius:7px;margin:10px 0;background:#eaf2ff;color:#123b70}
+.error{background:#ffeded;color:#a11}
+.success{background:#e7f8ee;color:#126c39}
+.form-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+@media(max-width:600px){header h2{font-size:17px}.container{padding:10px}.card{padding:14px}nav{padding:8px}}
 </style>
 </head>
 <body>
-<header><div><h1>Sri Sai Motors</h1><small>MultiBrand Showroom · Stock Management</small></div><div id="userTag" class="small">Secure cloud workspace</div></header>
 
-<div id="login" class="login">
-<h2>Staff / Owner Login</h2>
-<p class="muted">Use the showroom login email and password.</p>
-<div class="field"><label>Login Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter login email"></div>
-<div class="field" style="margin-top:10px"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password"></div>
-<div class="actions"><button class="primary" id="loginBtn" onclick="login()">Login</button></div>
-<p id="loginErr" class="small" style="color:#b42318"></p>
+<header>
+  <div>
+    <h2>SRI SAI MOTORS</h2>
+    <small>Multibrand Showroom • Basavakalyan</small>
+  </div>
+  <div>
+    <span id="userLabel"></span>
+    <button class="secondary" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div id="loginScreen" class="card">
+  <h2>Staff / Admin Login</h2>
+  <p class="muted">Sri Sai Motors Stock Management</p>
+  <label>Email</label>
+  <input id="loginEmail" type="email" placeholder="Enter your email">
+  <label>Password</label>
+  <input id="loginPassword" type="password" placeholder="Enter password">
+  <div class="form-actions">
+    <button class="green" onclick="login()">Login</button>
+  </div>
+  <div id="loginMessage"></div>
 </div>
 
-<div id="ownerGate" class="login hidden">
-<h2>Owner Verification</h2><p class="muted">Enter your 4-digit Owner PIN to unlock Owner controls.</p>
-<div class="field"><label>Owner PIN</label><input id="ownerPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN"></div>
-<div class="actions"><button class="primary" onclick="verifyOwner()">Verify Owner</button><button onclick="continueStaffMode()">Continue without Owner controls</button></div>
-<p id="ownerErr" class="small" style="color:#b42318"></p>
+<div id="app" class="hidden">
+  <nav>
+    <button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button onclick="showPage('stock',this)">Available Stock</button>
+    <button onclick="showPage('stockin',this)">Stock In</button>
+    <button onclick="showPage('sale',this)">Stock Out / Sale</button>
+    <button onclick="showPage('history',this)">Stock History</button>
+    <button onclick="showPage('reports',this)">Reports</button>
+  </nav>
+
+  <main class="container">
+
+    <section id="dashboard" class="page">
+      <h2>Dashboard</h2>
+      <div class="grid">
+        <div class="card"><div class="muted">Total Vehicles</div><div class="stat" id="totalCount">0</div></div>
+        <div class="card"><div class="muted">Available Stock</div><div class="stat" id="availableCount">0</div></div>
+        <div class="card"><div class="muted">Sold Vehicles</div><div class="stat" id="soldCount">0</div></div>
+        <div class="card"><div class="muted">Total Sales</div><div class="stat" id="salesCount">0</div></div>
+      </div>
+      <div class="card">
+        <h3>Welcome to Sri Sai Motors</h3>
+        <p>Manage vehicle stock, customer details, sales and stock history from one place.</p>
+        <p class="muted">Use the menu above to manage your showroom records.</p>
+      </div>
+    </section>
+
+    <section id="stock" class="page hidden">
+      <h2>Vehicle Stock</h2>
+      <div class="card">
+        <label>Search by brand, model, chassis, frame or engine number</label>
+        <input id="stockSearch" placeholder="Search vehicle..." oninput="renderStock()">
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr>
+            <th>Brand / Model</th><th>Colour</th><th>Chassis Number</th>
+            <th>Frame Number</th><th>Engine Number</th><th>Purchase Price</th><th>Status</th>
+          </tr></thead>
+          <tbody id="stockTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stockin" class="page hidden">
+      <h2>Add New Vehicle — Stock In</h2>
+      <div class="card">
+        <form id="stockForm">
+          <div class="grid">
+            <div>
+              <label>Brand *</label>
+              <select id="brand" required>
+                <option value="">Select Brand</option>
+                <option>TVS</option><option>Bajaj</option><option>Hero</option>
+                <option>Honda</option><option>BGauss</option><option>Suzuki</option>
+                <option>Yamaha</option><option>Other</option>
+              </select>
+            </div>
+            <div><label>Model *</label><input id="model" required placeholder="Vehicle model"></div>
+            <div><label>Vehicle Type</label>
+              <select id="vehicleType"><option>Scooter</option><option>Motorcycle</option><option>Electric Scooter</option><option>Other</option></select>
+            </div>
+            <div><label>Colour / Variant</label><input id="colour" placeholder="Colour or variant"></div>
+            <div><label>Chassis Number *</label><input id="chassis" required></div>
+            <div><label>Frame Number</label><input id="frame"></div>
+            <div><label>Engine / Motor Number *</label><input id="engine" required></div>
+            <div><label>Purchase Date</label><input id="purchaseDate" type="date"></div>
+            <div><label>Purchase Price (₹)</label><input id="purchasePrice" type="number" min="0" step="0.01"></div>
+            <div><label>Expected Selling Price (₹)</label><input id="sellingPrice" type="number" min="0" step="0.01"></div>
+          </div>
+          <label>Notes / Supplier</label>
+          <textarea id="stockNotes" rows="2"></textarea>
+          <div class="form-actions"><button class="green" type="submit">Save Vehicle</button></div>
+        </form>
+        <div id="stockMessage"></div>
+      </div>
+    </section>
+
+    <section id="sale" class="page hidden">
+      <h2>Vehicle Sale / Delivery</h2>
+      <div class="card">
+        <form id="saleForm">
+          <label>Select Available Vehicle *</label>
+          <select id="saleVehicle" required></select>
+          <div class="grid">
+            <div><label>Customer Name *</label><input id="customerName" required></div>
+            <div><label>Mobile Number *</label><input id="customerPhone" required></div>
+            <div><label>Alternate Mobile</label><input id="alternatePhone"></div>
+            <div><label>City</label><input id="customerCity"></div>
+            <div><label>Sale Date *</label><input id="saleDate" type="date" required></div>
+            <div><label>Delivery Date</label><input id="deliveryDate" type="date"></div>
+            <div><label>Invoice Number *</label><input id="invoiceNumber" required></div>
+            <div><label>Selling Price (₹) *</label><input id="salePrice" type="number" min="0" step="0.01" required></div>
+            <div><label>Discount (₹)</label><input id="discount" type="number" min="0" step="0.01" value="0"></div>
+            <div><label>Amount Received Now (₹)</label><input id="amountReceived" type="number" min="0" step="0.01" value="0"></div>
+            <div><label>Payment Method</label>
+              <select id="paymentMethod">
+                <option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Finance</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <label>Customer Address</label>
+          <textarea id="customerAddress" rows="2"></textarea>
+          <label>Sale Notes</label>
+          <textarea id="saleNotes" rows="2"></textarea>
+          <div class="form-actions"><button class="green" type="submit">Save Sale & Delivery</button></div>
+        </form>
+        <div id="saleMessage"></div>
+      </div>
+    </section>
+
+    <section id="history" class="page hidden">
+      <h2>Stock History</h2>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Vehicle</th><th>Action</th><th>Notes</th></tr></thead>
+          <tbody id="historyTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="reports" class="page hidden">
+      <h2>Sales Reports</h2>
+      <div class="grid">
+        <div class="card"><div class="muted">Total Sales Records</div><div class="stat" id="reportSales">0</div></div>
+        <div class="card"><div class="muted">Total Sale Value</div><div class="stat" id="reportAmount">₹0</div></div>
+      </div>
+      <div class="card table-wrap">
+        <h3>Recent Sales</h3>
+        <table>
+          <thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Vehicle</th><th>Sale Price</th></tr></thead>
+          <tbody id="salesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
 </div>
 
-<main id="app" class="wrap hidden">
-<div class="notice" id="accessNotice">Cloud database connected. Changes are shared with signed-in devices.</div>
-<nav>
-<button class="tab active" data-page="dashboard">Dashboard</button><button class="tab" data-page="stock">Available Stock</button><button class="tab" data-page="in">Stock In</button><button class="tab" data-page="out">Stock Out / Sale</button><button class="tab" data-page="history">Stock History</button><button class="tab" data-page="reports">Reports</button><button class="tab" data-page="settings">Settings</button>
-</nav>
-<section id="dashboard" class="page">
-<div class="cards"><div class="card"><small>Available Bikes</small><div class="num" id="availableCount">0</div></div><div class="card"><small>Total Received</small><div class="num" id="receivedCount">0</div></div><div class="card"><small>Total Sold</small><div class="num" id="soldCount">0</div></div><div class="card"><small>Stock Value (Purchase)</small><div class="num" id="stockValue">₹0</div></div></div>
-<div class="panel"><div class="rowhead"><h2>Current stock by brand</h2><button onclick="showPage('in')">+ Add stock</button></div><div id="brandSummary" class="tablewrap"></div></div>
-</section>
-<section id="stock" class="page hidden"><div class="panel"><div class="rowhead"><h2>Available Stock</h2><input id="stockSearch" style="max-width:280px" placeholder="Search model / chassis / brand" oninput="renderStock()"></div><div id="stockTable" class="tablewrap"></div></div></section>
-<section id="in" class="page hidden"><div class="panel"><h2>Receive New Bike / Stock In</h2>
-<form id="inForm"><div class="grid">
-<div class="field"><label>Brand *</label><select id="brand" required><option value="">Select brand</option><option>Hero</option><option>Honda</option><option>TVS</option><option>Bajaj</option><option>Suzuki</option><option>Yamaha</option><option>Bgauss</option><option>Other</option></select></div>
-<div class="field"><label>Model *</label><input id="model" required placeholder="e.g. Activa 6G"></div>
-<div class="field"><label>Variant / Colour</label><input id="variant" placeholder="e.g. Deluxe · Black"></div>
-<div class="field"><label>Chassis Number *</label><input id="chassis" required></div>
-<div class="field"><label>Engine / Motor Number *</label><input id="engine" required></div>
-<div class="field"><label>Arrival Date *</label><input id="arrival" type="date" required></div>
-<div class="field"><label>Purchase Price (₹) *</label><input id="purchase" type="number" min="0" step="0.01" required></div>
-<div class="field"><label>Expected Selling Price (₹)</label><input id="expected" type="number" min="0" step="0.01"></div>
-<div class="field"><label>Supplier / Dealer</label><input id="supplier"></div>
-</div><div class="actions"><button class="primary" type="submit">Save Stock In</button><button type="reset">Clear</button></div></form></div></section>
-<section id="out" class="page hidden"><div class="panel"><h2>Sell / Stock Out</h2><form id="outForm"><div class="grid">
-<div class="field"><label>Select Available Bike *</label><select id="bikeSelect" required></select></div>
-<div class="field"><label>Sale Date *</label><input id="saleDate" type="date" required></div>
-<div class="field"><label>Selling Price (₹) *</label><input id="salePrice" type="number" min="0" step="0.01" required></div>
-<div class="field"><label>Customer Name *</label><input id="customer" required></div>
-<div class="field"><label>Mobile Number</label><input id="mobile" inputmode="numeric"></div>
-<div class="field"><label>Address</label><input id="address"></div>
-<div class="field"><label>Invoice / Bill Number</label><input id="invoice"></div>
-<div class="field"><label>Sales Staff</label><input id="salesStaff" placeholder="Staff name"></div>
-<div class="field"><label>Notes</label><input id="notes"></div>
-</div><div class="actions"><button class="primary" type="submit">Confirm Sale / Stock Out</button></div></form></div></section>
-<section id="history" class="page hidden"><div class="panel"><div class="rowhead"><h2>Stock Movement History</h2><button onclick="exportCSV()">Export CSV</button></div><div id="historyTable" class="tablewrap"></div></div></section>
-<section id="reports" class="page hidden"><div class="panel"><div class="rowhead"><h2>Daily / Monthly Reports</h2><button onclick="window.print()">Print report</button></div><div class="grid" style="margin-bottom:14px"><div class="field"><label>Daily report date</label><input type="date" id="dailyDate" onchange="renderReports()"></div><div class="field"><label>Monthly report</label><input type="month" id="monthDate" onchange="renderReports()"></div></div><div id="reportContent"></div></div></section>
-<section id="settings" class="page hidden"><div class="panel"><h2>Settings & Backup</h2><p class="muted small">Backups include the bikes and movement history currently stored in the cloud.</p><div class="actions"><button onclick="backup()">Download JSON Backup</button><label class="tab" style="display:inline-block">Restore JSON<input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restore(event)"></label><button class="danger" onclick="logout()">Logout</button></div><p id="settingsMsg" class="small"></p></div></section>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* Add your Supabase Project URL and Publishable Key below. Never use a secret/service_role key here. */
-const SUPABASE_URL = 'https://rpfbvhyfyiixcxxogrxc.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6qWMcFAFrjOFvEsdRl4hCg_k8SRkPMu';
-const OWNER_USER_ID = 'f50d5321-a526-4e7b-bb18-feda81d67514';
+const SUPABASE_URL = "https://rpfbvhyfyiixcxxogrxc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6qWMcFAFrjOFvEsdRl4hCg_k8SRkPMu";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let vehicles = [];
+let customers = [];
+let sales = [];
+let histories = [];
 
 const $ = id => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0,10);
-let supabaseClient, currentUser=null, role=null, ownerUnlocked=false, bikes=[], movements=[];
+const today = new Date().toISOString().slice(0,10);
 
-function initClient(){
-  if(!window.supabase) throw new Error('Supabase library did not load. Check internet connection.');
-  if(!SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')) throw new Error('Publishable key has not been added to the website code.');
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
 }
-function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showError(id,msg){$(id).textContent=msg}
-async function login(){
-  try{
-    if(!supabaseClient)initClient();
-    $('loginBtn').disabled=true;showError('loginErr','Signing in...');
-    const {data,error}=await supabaseClient.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-    if(error)throw error;
-    currentUser=data.user;
-    const {data:roleData,error:roleError}=await supabaseClient.rpc('current_user_role');
-    if(roleError)throw roleError;
-    role=roleData;
-    if(!role)throw new Error('This login has no Owner or Staff role. Ask the Owner to configure this account.');
-    if(role==='owner' && currentUser.id===OWNER_USER_ID){
-      $('login').classList.add('hidden');$('ownerGate').classList.remove('hidden');$('ownerPin').value='';
-    } else {
-      ownerUnlocked=false;await enterApp();
-    }
-  }catch(e){showError('loginErr',e.message||'Login failed. Check email and password.');}
-  finally{$('loginBtn').disabled=false;}
+function money(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN");
 }
-async function verifyOwner(){
-  const pin=$('ownerPin').value;
-  if(!/^\d{4}$/.test(pin)){showError('ownerErr','Enter your 4-digit PIN.');return}
-  try{
-    const {data,error}=await supabaseClient.rpc('verify_owner_pin',{pin});
-    if(error)throw error;
-    if(data!==true)throw new Error('Incorrect Owner PIN.');
-    ownerUnlocked=true;await enterApp();
-  }catch(e){showError('ownerErr',e.message||'Owner verification failed.')}
+function message(id, text, error=false) {
+  $(id).innerHTML = `<div class="message ${error ? "error" : "success"}">${safe(text)}</div>`;
 }
-async function continueStaffMode(){ownerUnlocked=false;await enterApp()}
-async function enterApp(){
-  $('ownerGate').classList.add('hidden');$('login').classList.add('hidden');$('app').classList.remove('hidden');
-  $('userTag').textContent=(role==='owner'&&ownerUnlocked?'OWNER MODE':'STAFF MODE')+' · '+(currentUser.email||'Signed in');
-  $('accessNotice').textContent=role==='owner'&&ownerUnlocked?'Owner access enabled. Cloud records are shared across signed-in devices.':'Staff access: you can view stock, receive stock and record sales. Editing and deleting existing records are restricted.';
-  if(role==='owner'&&!ownerUnlocked){
-    $('accessNotice').textContent='Owner account signed in without Owner PIN. You are in restricted staff mode.';
+function clearMessage(id) { $(id).innerHTML = ""; }
+
+async function login() {
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+  $("loginMessage").innerHTML = "";
+  if (!email || !password) return message("loginMessage","Enter email and password.",true);
+
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  if (error) return message("loginMessage",error.message,true);
+
+  await loadUser();
+}
+
+async function logout() {
+  await db.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("userLabel").textContent = "";
+}
+
+async function loadUser() {
+  const {data:{user}} = await db.auth.getUser();
+  if (!user) return;
+
+  currentUser = user;
+  const {data:profile,error} = await db
+    .from("profiles").select("full_name,role").eq("id",user.id).single();
+
+  if (error || !profile) {
+    message("loginMessage","Your profile could not be loaded. Contact the administrator.",true);
+    await db.auth.signOut();
+    return;
   }
-  $('arrival').value=today();$('saleDate').value=today();$('dailyDate').value=today();$('monthDate').value=today().slice(0,7);
-  await refresh();
+
+  currentProfile = profile;
+  $("userLabel").textContent = (profile.full_name || user.email) + " (" + profile.role + ")";
+  $("loginScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  await refreshAll();
 }
-async function logout(){
-  if(supabaseClient)await supabaseClient.auth.signOut();
-  currentUser=null;role=null;ownerUnlocked=false;bikes=[];movements=[];
-  $('app').classList.add('hidden');$('ownerGate').classList.add('hidden');$('login').classList.remove('hidden');$('password').value='';$('ownerPin').value='';showError('loginErr','');
+
+function showPage(page,button) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  $(page).classList.remove("hidden");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  if (button) button.classList.add("active");
+  if (page==="sale") populateVehicleSelect();
+  if (page==="stock") renderStock();
 }
-function canOwner(){return role==='owner'&&ownerUnlocked}
-function showPage(p){
-  document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(p).classList.remove('hidden');
-  document.querySelectorAll('.tab[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
-  if(p==='out')fillBikeSelect();if(p==='reports')renderReports();if(p==='stock')renderStock();if(p==='history')renderHistory();
+
+async function refreshAll() {
+  await Promise.all([loadVehicles(),loadCustomers(),loadSales(),loadHistory()]);
+  updateDashboard();
+  renderStock();
+  renderHistory();
+  renderReports();
+  populateVehicleSelect();
 }
-document.querySelectorAll('.tab[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-async function refresh(){
-  const [bRes,mRes]=await Promise.all([
-    supabaseClient.from('bikes').select('*').order('created_at',{ascending:false}),
-    supabaseClient.from('stock_movements').select('*').order('date',{ascending:false})
-  ]);
-  if(bRes.error)throw bRes.error;if(mRes.error)throw mRes.error;
-  bikes=bRes.data||[];movements=mRes.data||[];
-  const available=bikes.filter(b=>b.status==='Available'),sold=bikes.filter(b=>b.status==='Sold');
-  $('availableCount').textContent=available.length;$('receivedCount').textContent=bikes.length;$('soldCount').textContent=sold.length;
-  $('stockValue').textContent=money(available.reduce((s,b)=>s+Number(b.purchase||0),0));
-  const brands=[...new Set(bikes.map(b=>b.brand))];
-  $('brandSummary').innerHTML=brands.length?`<table><thead><tr><th>Brand</th><th>Available</th><th>Sold</th><th>Total Received</th></tr></thead><tbody>${brands.map(x=>`<tr><td>${esc(x)}</td><td>${available.filter(b=>b.brand===x).length}</td><td>${sold.filter(b=>b.brand===x).length}</td><td>${bikes.filter(b=>b.brand===x).length}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No stock entries yet. Add your first bike using Stock In.</div>';
-  renderStock();renderHistory();fillBikeSelect();renderReports();
+
+async function loadVehicles() {
+  const {data,error} = await db.from("vehicles").select("*").order("created_at",{ascending:false});
+  if (error) { alert("Vehicle loading error: "+error.message); return; }
+  vehicles = data || [];
 }
-function renderStock(){
-  if(!$('stockTable'))return;
-  const q=($('stockSearch')?.value||'').toLowerCase();
-  const a=bikes.filter(b=>b.status==='Available'&&[b.brand,b.model,b.variant,b.chassis,b.engine].join(' ').toLowerCase().includes(q));
-  $('stockTable').innerHTML=a.length?`<table><thead><tr><th>Brand / Model</th><th>Variant / Colour</th><th>Chassis No.</th><th>Engine No.</th><th>Arrival</th><th>Purchase</th><th>Expected Sale</th></tr></thead><tbody>${a.map(b=>`<tr><td>${esc(b.brand)} ${esc(b.model)}</td><td>${esc(b.variant)}</td><td>${esc(b.chassis)}</td><td>${esc(b.engine)}</td><td>${esc(b.arrival)}</td><td>${money(b.purchase)}</td><td>${money(b.expected)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No matching available bikes.</div>';
+async function loadCustomers() {
+  const {data,error} = await db.from("customers").select("*").order("created_at",{ascending:false});
+  if (!error) customers = data || [];
 }
-function fillBikeSelect(){
-  const a=bikes.filter(b=>b.status==='Available');
-  $('bikeSelect').innerHTML='<option value="">Choose bike</option>'+a.map(b=>`<option value="${b.id}">${esc(b.brand)} · ${esc(b.model)} · ${esc(b.variant)} · ${esc(b.chassis)}</option>`).join('');
+async function loadSales() {
+  const {data,error} = await db.from("sales").select("*").order("created_at",{ascending:false});
+  if (error) { alert("Sales loading error: "+error.message); return; }
+  sales = data || [];
 }
-function renderHistory(){
-  const a=[...movements].sort((x,y)=>String(y.date).localeCompare(String(x.date)));
-  $('historyTable').innerHTML=a.length?`<table><thead><tr><th>Date</th><th>Movement</th><th>Bike</th><th>Amount</th><th>Customer / Invoice</th></tr></thead><tbody>${a.map(m=>`<tr><td>${esc(m.date)}</td><td><span class="pill ${String(m.type).includes('Out')?'sold':''}">${esc(m.type)}</span></td><td>${esc(m.description)}</td><td>${money(m.amount)}</td><td>${esc(m.customer||m.invoice||'—')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No stock movement history yet.</div>';
+async function loadHistory() {
+  const {data,error} = await db.from("stock_history").select("*").order("created_at",{ascending:false});
+  if (!error) histories = data || [];
 }
-function renderReports(){
-  if(!$('reportContent'))return;
-  const d=$('dailyDate').value||today(),mo=$('monthDate').value||today().slice(0,7);
-  const daily=movements.filter(m=>m.date===d),monthly=movements.filter(m=>String(m.date).startsWith(mo));
-  const ds=daily.filter(m=>m.type==='Stock In'),dx=daily.filter(m=>m.type==='Stock Out / Sale'),ms=monthly.filter(m=>m.type==='Stock In'),mx=monthly.filter(m=>m.type==='Stock Out / Sale');
-  $('reportContent').innerHTML=`<div class="reportgrid"><div class="card"><small>Daily received · ${d}</small><div class="num">${ds.length}</div><small>${money(ds.reduce((s,x)=>s+Number(x.amount||0),0))} purchase value</small></div><div class="card"><small>Daily sold · ${d}</small><div class="num">${dx.length}</div><small>${money(dx.reduce((s,x)=>s+Number(x.amount||0),0))} sales value</small></div><div class="card"><small>Monthly sold · ${mo}</small><div class="num">${mx.length}</div><small>${money(mx.reduce((s,x)=>s+Number(x.amount||0),0))} sales value</small></div></div><h3>Monthly summary · ${mo}</h3><p>Stock received: <b>${ms.length}</b> (${money(ms.reduce((s,x)=>s+Number(x.amount||0),0))}) &nbsp; | &nbsp; Bikes sold: <b>${mx.length}</b> (${money(mx.reduce((s,x)=>s+Number(x.amount||0),0))})</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Movement</th><th>Bike</th><th>Customer</th><th>Amount</th></tr></thead><tbody>${monthly.map(m=>`<tr><td>${esc(m.date)}</td><td>${esc(m.type)}</td><td>${esc(m.description)}</td><td>${esc(m.customer||'—')}</td><td>${money(m.amount)}</td></tr>`).join('')||'<tr><td colspan="5">No activity for this month.</td></tr>'}</tbody></table></div>`;
+
+function updateDashboard() {
+  $("totalCount").textContent = vehicles.length;
+  $("availableCount").textContent = vehicles.filter(v=>v.status==="available").length;
+  $("soldCount").textContent = vehicles.filter(v=>v.status==="sold").length;
+  $("salesCount").textContent = sales.length;
 }
-$('inForm').onsubmit=async e=>{
+
+function renderStock() {
+  const q = ($("stockSearch")?.value || "").toLowerCase();
+  const filtered = vehicles.filter(v =>
+    [v.brand,v.model,v.chassis_number,v.frame_number,v.engine_number,v.colour,v.status]
+      .some(x=>String(x || "").toLowerCase().includes(q))
+  );
+  $("stockTable").innerHTML = filtered.map(v=>`
+    <tr>
+      <td><b>${safe(v.brand)} ${safe(v.model)}</b><br><span class="muted">${safe(v.vehicle_type)}</span></td>
+      <td>${safe(v.colour)}</td>
+      <td>${safe(v.chassis_number)}</td>
+      <td>${safe(v.frame_number)}</td>
+      <td>${safe(v.engine_number)}</td>
+      <td>${money(v.purchase_price)}</td>
+      <td class="status ${v.status==="available"?"available":"sold"}">${safe(v.status)}</td>
+    </tr>`).join("") || `<tr><td colspan="7">No vehicles found.</td></tr>`;
+}
+
+function populateVehicleSelect() {
+  const available = vehicles.filter(v=>v.status==="available");
+  $("saleVehicle").innerHTML = `<option value="">Select Vehicle</option>` +
+    available.map(v=>`<option value="${v.id}">${safe(v.brand)} ${safe(v.model)} — ${safe(v.chassis_number)}</option>`).join("");
+}
+
+async function addHistory(vehicleId,action,notes) {
+  const {error} = await db.from("stock_history").insert({
+    vehicle_id:vehicleId,action,notes,changed_by:currentUser.id
+  });
+  if (error) throw error;
+}
+
+$("stockForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const chassis=$('chassis').value.trim(),engine=$('engine').value.trim();
-  if(bikes.some(b=>String(b.chassis).toLowerCase()===chassis.toLowerCase()))return alert('This chassis number is already registered.');
-  if(bikes.some(b=>String(b.engine).toLowerCase()===engine.toLowerCase()))return alert('This engine/motor number is already registered.');
-  const bike={brand:$('brand').value,model:$('model').value.trim(),variant:$('variant').value.trim(),chassis,engine,arrival:$('arrival').value,purchase:Number($('purchase').value),expected:Number($('expected').value)||0,supplier:$('supplier').value.trim(),status:'Available'};
-  try{
-    const {data,error}=await supabaseClient.from('bikes').insert(bike).select().single();if(error)throw error;
-    const {error:moveError}=await supabaseClient.from('stock_movements').insert({type:'Stock In',date:bike.arrival,bike_id:data.id,description:`${bike.brand} ${bike.model}`,amount:bike.purchase});
-    if(moveError)throw moveError;
-    e.target.reset();$('arrival').value=today();await refresh();alert('Stock received and saved to cloud.');
-  }catch(err){alert('Could not save stock: '+err.message+' If the bike was added but history was not, contact the Owner before retrying.');}
-};
-$('outForm').onsubmit=async e=>{
-  e.preventDefault();const bikeId=$('bikeSelect').value;if(!bikeId)return alert('Select an available bike.');
-  try{
-    const {error}=await supabaseClient.rpc('record_bike_sale',{
-      p_bike_id:bikeId,p_sale_date:$('saleDate').va
+  clearMessage("stockMessage");
+
+  const vehicle = {
+    brand:$("brand").value,
+    model:$("model").value.trim(),
+    vehicle_type:$("vehicleType").value,
+    colour:$("colour").value.trim(),
+    chassis_number:$("chassis").value.trim(),
+    frame_number:$("frame").value.trim() || null,
+    engine_number:$("engine").value.trim(),
+    purchase_date:$("purchaseDate").value || null,
+    purchase_price:Number($("purchasePrice").value || 0),
+    selling_price:Number($("sellingPrice").value || 0),
+    status:"available",
+    notes:$("stockNotes").value.trim()
+  };
+
+  const {data,error} = await db.from("vehicles").insert(vehicle).select().single();
+  if (error) return message("stockMessage",error.message,true);
+
+  try {
+    await addHistory(data.id,"STOCK IN","New vehicle added to showroom stock");
+  } catch(err) {
+    message("stockMessage","Vehicle saved, but history entry failed: "+err.message,true);
+    await refreshAll();
+    return;
+  }
+
+  $("stockForm").reset();
+  message("stockMessage","Vehicle successfully added to stock.");
+  await refreshAll();
+});
+
+$("saleForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  clearMessage("saleMessage");
+
+  const vehicleId = $("saleVehicle").value;
+  const vehicle = vehicles.find(v=>v.id===vehicleId);
+  if (!vehicle || vehicle.status!=="available")
+    return message("saleMessage","Please select an available vehicle.",true);
+
+  const phone = $("customerPhone").value.trim();
+  if (!phone) return message("saleMessage","Enter customer mobile number.",true);
+
+  const price = Number($("salePrice").value);
+  const discount = Number($("discount").value || 0);
+  const received = Number($("amountReceived").value || 0);
+
+  if (price < 0 || discount < 0 || received < 0 || discount > price)
+    return message("saleMessage","Please check sale price, discount and payment amounts.",true);
+
+  if (received > price-discount)
+    return message("saleMessage","Amount received cannot exceed the final sale amount.",true);
+
+  const customerData = {
+    full_name:$("customerName").value.trim(),
+    phone,
+    alternate_phone:$("alternatePhone").value.trim() || null,
+    address:$("customerAddress").value.trim(),
+    city:$("customerCity").value.trim()
+  };
+
+  let customerId;
+  const {data:existing} = await db.from("customers").select("id")
+    .eq("phone",phone).limit(1);
+
+  if (existing && existing.length) {
+    customerId = existing[0].id;
+    const {error} = await db.from("customers").update(customerData).eq("id",customerId);
+    if (error) return message("saleMessage","Customer update failed: "+error.message,true);
+  } else {
+    const {data,error} = await db.from("customers").insert(customerData).select().single();
+    if (error) return message("saleMessage","Customer save failed: "+error.message,true);
+    customerId = data.id;
+  }
+
+  const saleData = {
+    invoice_number:$("invoiceNumber").value.trim(),
+    vehicle_id:vehicleId,
+    customer_id:customerId,
+    sale_date:$("saleDate").value,
+    selling_price:price,
+    discount,
+    payment_method:$("paymentMethod").value,
+    delivery_date:$("deliveryDate").value || null,
+    notes:$("saleNotes").value.trim(),
+    created_by:currentUser.id
+  };
+
+  const {data:sale,error:saleError} = await db.from("sales").insert(saleData).select().single();
+  if (saleError) return message("saleMessage","Sale could not be saved: "+saleError.message,true);
+
+  const {error:updateError} = await db.from("vehicles")
+    .update({status:"sold"}).eq("id",vehicleId);
+
+  if (updateError) {
+    message("saleMessage","Sale was saved, but vehicle status update failed. Contact admin before retrying. "+updateError.message,true);
+    await refreshAll();
+    return;
+  }
+
+  if (received > 0) {
+    const {error:paymentError} = await db.from("payments").insert({
+      sale_id:sale.id,
+      amount:received,
+      payment_method:$("paymentMethod").value,
+      payment_date:$("saleDate").value,
+      notes:"Payment received at time of sale"
+    });
+    if (paymentError) {
+      message("saleMessage","Sale saved and vehicle marked sold, but payment entry failed: "+paymentError.message,true);
+      await refreshAll();
+      return;
+    }
+  }
+
+  try {
+    await addHistory(vehicleId,"STOCK OUT / SOLD","Invoice: "+saleData.invoice_number);
+  } catch(err) {
+    message("saleMessage","Sale saved, but stock history entry failed: "+err.message,true);
+    await refreshAll();
+    return;
+  }
+
+  $("saleForm").reset();
+  $("saleDate").value = today;
+  $("amountReceived").value = "0";
+  $("discount").value = "0";
+  message("saleMessage","Sale successfully recorded. Vehicle marked as sold.");
+  await refreshAll();
+});
+
+function renderHistory() {
+  $("historyTable").innerHTML = histories.map(h=>{
+    const v = vehicles.find(x=>x.id===h.vehicle_id);
+    return `<tr>
+      <td>${safe(new Date(h.created_at).toLocaleString("en-IN"))}</td>
+      <td>${v?safe(v.brand+" "+v.model):"Vehicle"}</td>
+      <td>${safe(h.action)}</td>
+      <td>${saf
